@@ -14,7 +14,7 @@ use riscv::register::{
 };
 
 use crate::syscall::syscall;
-use crate::batch::run_next_app;
+use crate::task::exit_current_and_run_next;
 
 pub use context::TrapContext;
 
@@ -53,14 +53,16 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
             println!(
                 "[kernel] PageFault in application, core dumped."
             );
-            run_next_app();
+            exit_current_and_run_next();
+            panic!("Unreachable after task exit!");
         }
 
         Trap::Exception(Exception::IllegalInstruction) => {
             println!(
                 "[kernel] IllegalInstruction in application, core dumped."
             );
-            run_next_app();
+            exit_current_and_run_next();
+            panic!("Unreachable after task exit!");
         }
 
         _ => {

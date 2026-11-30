@@ -50,7 +50,6 @@ __alltraps:
 
 __restore:
     # a0 points to TrapContext
-    mv sp, a0
 
     # Restore sstatus, sepc and user sp
     ld t0, 32*8(sp)
