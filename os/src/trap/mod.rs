@@ -65,6 +65,10 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
             panic!("Unreachable after task exit!");
         }
 
+        Trap::Interrupt(riscv::register::scause::Interrupt::SupervisorTimer) => {
+            crate::timer::set_next_trigger();
+            crate::task::suspend_current_and_run_next();
+        }
         _ => {
             panic!(
                 "Unsupported trap {:?}, stval = {:#x}!",
@@ -75,4 +79,10 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
     }
 
     cx
+}
+
+pub fn enable_timer_interrupt() {
+    unsafe {
+        riscv::register::sie::set_stimer();
+    }
 }
